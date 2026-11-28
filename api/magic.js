@@ -1,6 +1,5 @@
 // api/magic.js
 module.exports = async function handler(req, res) {
-  // 允許跨域並禁止快取（確保 App 每次都抓到最新一張牌）
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
@@ -10,16 +9,22 @@ module.exports = async function handler(req, res) {
     return res.status(200).end();
   }
 
-  // 讀取 Vercel 自動注入的 Upstash Redis 環境變數
-  const REDIS_URL = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
-  const REDIS_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
+  // 自動尋找 Vercel 注入的 Redis URL 與 Token（不管前面有沒有自訂前綴）
+  const urlKey = Object.keys(process.env).find(
+    (k) => k.endsWith('KV_REST_API_URL') || k.endsWith('REDIS_REST_URL')
+  );
+  const tokenKey = Object.keys(process.env).find(
+    (k) => k.endsWith('KV_REST_API_TOKEN') || k.endsWith('REDIS_REST_TOKEN')
+  );
+
+  const REDIS_URL = urlKey ? process.env[urlKey] : null;
+  const REDIS_TOKEN = tokenKey ? process.env[tokenKey] : null;
 
   if (!REDIS_URL || !REDIS_TOKEN) {
     return res.status(500).json({ error: '尚未連結 Upstash Redis 資料庫' });
   }
 
   try {
-    // 寫入撲克牌（由你的 Google 魔術網頁呼叫）
     if (req.method === 'POST' || req.method === 'PUT') {
       const data = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
       await fetch(REDIS_URL, {
@@ -33,7 +38,6 @@ module.exports = async function handler(req, res) {
       return res.status(200).json(data);
     }
 
-    // 讀取撲克牌（由你的魔術 App 呼叫）
     const r = await fetch(REDIS_URL, {
       method: 'POST',
       headers: {
@@ -45,7 +49,18 @@ module.exports = async function handler(req, res) {
     const json = await r.json();
     const parsed = json.result ? JSON.parse(json.result) : { prediction: '' };
 
-    return res.status(200).json(parsed);
+    // 過濾成純字串物件，確保 iOS App 解析 100% 不會報格式錯誤
+    const clean = {};
+    for (const [k, v] of Object.entries(parsed)) {
+      if (k !== 'updatedAt' && v !== null && v !== undefined) {
+        clean[k] = String(v);
+      }
+    }
+    if (Object.keys(clean).length === 0) {
+      clean.prediction = '';
+    }
+
+    return res.status(200).json(clean);
   } catch (err) {
     return res.status(500).json({ error: err.message });
   }
