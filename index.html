@@ -511,16 +511,10 @@
       // ========================================================
       const API_CONFIG = {
         enabled: true,
-        // 範例 (Firebase): 'https://你的專案-default-rtdb.firebaseio.com/magic.json'
-        // 範例 (Cloudflare Worker): 'https://magic-api.你的帳號.workers.dev'
-        url: 'https://YOUR_API_URL_HERE',
-        // Firebase 請用 'PUT'；自架伺服器 / Cloudflare Worker 請用 'POST'
-        method: 'PUT',
-        // 必須跟截圖 App 裡的 Field Name 完全一致（區分大小寫）
-        fieldName: 'prediction',
-        // true = 只有輸入撲克牌密碼(/3c/)才通知 App；false = 一般搜尋也送出
+        url: '/api/magic',       // 直接打自己 Vercel 的 api/magic.js
+        method: 'POST',          // 改用 POST
+        fieldName: 'prediction', // 與 App 內的 Field Name 一致
         sendOnlyMagicCard: true,
-        // 最多等待 API 回應的時間（毫秒），避免網路不穩卡住跳轉
         timeoutMs: 800
       };
 
