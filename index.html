@@ -5,12 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Google</title>
 
-  <!-- iOS 主畫面名稱與圖示 -->
+  <!-- iOS 主畫面全螢幕與圖示設定（因為不跳轉了，開全螢幕不會出現「完成」按鈕） -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Google" />
   <link id="faviconIcon" rel="icon" type="image/png" href="https://www.google.com/images/branding/googleg/1x/googleg_standard_color_128dp.png" />
   <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="https://www.google.com/images/branding/googleg/1x/googleg_standard_color_128dp.png" />
 
-  <!-- 即時產生 180x180 白底 Google G PNG，避免 iOS 把透明背景變成黑底 -->
+  <!-- 即時產生 180x180 白底 Google G PNG 圖示 -->
   <script>
     (function () {
       try {
@@ -20,33 +22,17 @@
         var ctx = canvas.getContext('2d');
         if (!ctx || typeof Path2D === 'undefined') return;
 
-        // 純白不透明背景（iOS 規定 apple-touch-icon 不可透明）
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, 180, 180);
-
-        // 置中縮放 48x48 的 Google G 向量圖示（四周留白 42px）
         ctx.translate(42, 42);
         ctx.scale(2, 2);
 
         var paths = [
-          {
-            color: '#EA4335',
-            d: 'M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z'
-          },
-          {
-            color: '#4285F4',
-            d: 'M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z'
-          },
-          {
-            color: '#FBBC05',
-            d: 'M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z'
-          },
-          {
-            color: '#34A853',
-            d: 'M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z'
-          }
+          { color: '#EA4335', d: 'M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z' },
+          { color: '#4285F4', d: 'M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z' },
+          { color: '#FBBC05', d: 'M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z' },
+          { color: '#34A853', d: 'M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z' }
         ];
-
         paths.forEach(function (item) {
           ctx.fillStyle = item.color;
           ctx.fill(new Path2D(item.d));
@@ -58,18 +44,19 @@
       } catch (e) {}
     })();
   </script>
+
   <style>
     :root {
       --bg-color: #ffffff;
       --text-primary: #202124;
       --text-secondary: #4d5156;
-      --link-color: #1f1f1f;
       --border-color: #dfe1e5;
       --btn-bg: #f8f9fa;
       --btn-text: #3c4043;
       --footer-bg: #f2f2f2;
       --footer-border: #dadce0;
       --blue-btn: #0b57d0;
+      --active-blue: #1a73e8;
     }
 
     * {
@@ -85,8 +72,14 @@
       font-family: Arial, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
       font-size: 14px;
       -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-x: none;
     }
 
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==================== 首頁視圖 ==================== */
     .page-wrapper {
       display: flex;
       flex-direction: column;
@@ -94,8 +87,7 @@
       min-height: 100dvh;
     }
 
-    /* 頂部導覽列 */
-    header {
+    header.home-header {
       display: flex;
       justify-content: flex-end;
       align-items: center;
@@ -109,6 +101,7 @@
       text-decoration: none;
       font-size: 13px;
       line-height: 24px;
+      cursor: pointer;
     }
 
     .header-link:hover {
@@ -127,6 +120,7 @@
       cursor: pointer;
       color: #5f6368;
       margin-left: 2px;
+      flex-shrink: 0;
     }
 
     .apps-btn:hover {
@@ -144,16 +138,11 @@
       cursor: pointer;
       text-decoration: none;
       letter-spacing: 0.25px;
-      transition: box-shadow 0.15s, background-color 0.15s;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
-    .signin-btn:hover {
-      background-color: #0842a0;
-      box-shadow: 0 1px 2px rgba(60, 64, 67, 0.3), 0 1px 3px 1px rgba(60, 64, 67, 0.15);
-    }
-
-    /* 中央主區塊 */
-    main {
+    main.home-main {
       flex: 1;
       display: flex;
       flex-direction: column;
@@ -186,7 +175,6 @@
       user-select: none;
     }
 
-    /* 搜尋欄容器 */
     .search-container {
       width: 100%;
       max-width: 584px;
@@ -289,7 +277,6 @@
       border-radius: 50%;
     }
 
-    /* 下拉聯想建議清單 */
     .suggestions-panel {
       display: none;
       padding-bottom: 14px;
@@ -318,8 +305,7 @@
       gap: 14px;
     }
 
-    .suggestion-item:hover,
-    .suggestion-item.active {
+    .suggestion-item:hover {
       background-color: #eee;
     }
 
@@ -339,7 +325,6 @@
       padding-top: 14px;
     }
 
-    /* 搜尋框下方按鈕區 */
     .buttons-area {
       display: flex;
       justify-content: center;
@@ -367,18 +352,11 @@
 
     .g-btn:hover {
       box-shadow: 0 1px 1px rgba(0, 0, 0, 0.1);
-      background-color: #f8f9fa;
       border: 1px solid #dadce0;
       color: #202124;
     }
 
-    .g-btn:focus {
-      border: 1px solid #4285f4;
-      outline: none;
-    }
-
-    /* 頁尾 */
-    footer {
+    footer.home-footer {
       background-color: var(--footer-bg);
       color: #70757a;
       font-size: 14px;
@@ -412,12 +390,301 @@
       white-space: nowrap;
     }
 
-    .footer-group a:hover {
-      text-decoration: underline;
+    /* ==================== 圖片搜尋結果視圖（同頁切換） ==================== */
+    .results-page {
+      min-height: 100vh;
+      min-height: 100dvh;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
     }
 
-    @media (max-width: 600px) {
-      main {
+    .results-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: #ffffff;
+      border-bottom: 1px solid #ebebeb;
+    }
+
+    .results-top-bar {
+      display: flex;
+      align-items: center;
+      padding: 14px 20px 8px 20px;
+      gap: 20px;
+    }
+
+    .results-logo-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .results-logo-img {
+      height: 30px;
+      width: auto;
+      display: block;
+    }
+
+    .results-search-form {
+      flex: 1;
+      max-width: 690px;
+    }
+
+    .results-search-pill {
+      display: flex;
+      align-items: center;
+      height: 44px;
+      background: #ffffff;
+      border: 1px solid transparent;
+      border-radius: 24px;
+      box-shadow: 0 2px 5px 1px rgba(64, 60, 67, 0.16);
+      padding: 0 12px 0 18px;
+    }
+
+    .results-search-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: 16px;
+      color: #202124;
+      background: transparent;
+      min-width: 0;
+    }
+
+    .results-pill-tools {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .results-right-account {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .results-tabs {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      padding: 4px 20px 0 132px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .results-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-item {
+      padding: 10px 4px;
+      font-size: 14px;
+      color: #5f6368;
+      white-space: nowrap;
+      border-bottom: 3px solid transparent;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .tab-item.active {
+      color: var(--active-blue);
+      font-weight: 500;
+      border-bottom-color: var(--active-blue);
+    }
+
+    .filter-chips {
+      display: flex;
+      gap: 8px;
+      padding: 12px 20px 6px 20px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .filter-chips::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      padding: 7px 14px;
+      border: 1px solid #dadce0;
+      border-radius: 8px;
+      background: #ffffff;
+      font-size: 13px;
+      color: #3c4043;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .images-grid {
+      padding: 10px 20px 32px 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 16px;
+    }
+
+    .img-card {
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .img-thumb-wrap {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #f8f9fa;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #f1f3f4;
+      padding: 8px;
+    }
+
+    .img-thumb-wrap img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      border-radius: 6px;
+      transition: transform 0.15s ease;
+    }
+
+    .img-card:hover .img-thumb-wrap img {
+      transform: scale(1.03);
+    }
+
+    .img-meta-source {
+      font-size: 11px;
+      color: #5f6368;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .source-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #e8eaed;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      color: #3c4043;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .img-meta-title {
+      font-size: 13px;
+      color: #202124;
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* 圖片點擊放大燈箱 */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.85);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .lightbox-card {
+      background: #202124;
+      color: #ffffff;
+      border-radius: 16px;
+      max-width: 440px;
+      width: 100%;
+      overflow: hidden;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .lightbox-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      border-bottom: 1px solid #3c4043;
+      font-size: 13px;
+      color: #bdc1c6;
+    }
+
+    .lightbox-close {
+      background: none;
+      border: none;
+      color: #ffffff;
+      font-size: 24px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+
+    .lightbox-img-box {
+      background: #171717;
+      padding: 24px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 280px;
+    }
+
+    .lightbox-img-box img {
+      max-width: 100%;
+      max-height: 55vh;
+      object-fit: contain;
+      border-radius: 8px;
+    }
+
+    .lightbox-bottom {
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .lightbox-title {
+      font-size: 15px;
+      color: #e8eaed;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .lightbox-visit {
+      background: #8ab4f8;
+      color: #202124;
+      border: none;
+      border-radius: 20px;
+      padding: 8px 18px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* 手機版響應式微調 */
+    @media (max-width: 640px) {
+      main.home-main {
         margin-top: 48px;
       }
       .logo-img {
@@ -442,23 +709,65 @@
         padding: 10px 12px;
         font-size: 13px;
       }
+
+      /* 結果頁手機版版面（完全仿造手機 Google 圖片頁） */
+      .results-top-bar {
+        flex-wrap: wrap;
+        padding: 12px 14px 6px 14px;
+        gap: 10px;
+      }
+      .results-logo-btn {
+        order: 1;
+        margin: 0 auto;
+        padding-left: 36px;
+      }
+      .results-right-account {
+        order: 2;
+        margin-left: 0;
+      }
+      .results-right-account .apps-btn {
+        display: none;
+      }
+      .results-right-account .signin-btn {
+        padding: 6px 14px;
+        font-size: 13px;
+      }
+      .results-search-form {
+        order: 3;
+        flex-basis: 100%;
+        max-width: 100%;
+      }
+      .results-tabs {
+        padding: 2px 14px 0 14px;
+        gap: 18px;
+      }
+      .filter-chips {
+        padding: 10px 14px 4px 14px;
+      }
+      .images-grid {
+        padding: 10px 12px 28px 12px;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="page-wrapper">
-    <header>
-      <a class="header-link" href="https://mail.google.com/" target="_self">Gmail</a>
-      <a class="header-link" href="https://www.google.com/imghp?hl=zh-TW" target="_self">圖片</a>
-      <button class="apps-btn" type="button" aria-label="Google 應用程式" title="Google 應用程式">
+
+  <!-- ==================== 1. 首頁視圖 ==================== -->
+  <div id="homeView" class="page-wrapper">
+    <header class="home-header">
+      <span class="header-link">Gmail</span>
+      <span class="header-link">圖片</span>
+      <button class="apps-btn" type="button" aria-label="Google 應用程式">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
           <path d="M6,8c1.1,0 2,-0.9 2,-2s-0.9,-2 -2,-2 -2,0.9 -2,2 0.9,2 2,2zM12,20c1.1,0 2,-0.9 2,-2s-0.9,-2 -2,-2 -2,0.9 -2,2 0.9,2 2,2zM6,20c1.1,0 2,-0.9 2,-2s-0.9,-2 -2,-2 -2,0.9 -2,2 0.9,2 2,2zM6,14c1.1,0 2,-0.9 2,-2s-0.9,-2 -2,-2 -2,0.9 -2,2 0.9,2 2,2zM12,14c1.1,0 2,-0.9 2,-2s-0.9,-2 -2,-2 -2,0.9 -2,2 0.9,2 2,2zM16,6c0,1.1 0.9,2 2,2s2,-0.9 2,-2 -0.9,-2 -2,-2 -2,0.9 -2,2zM12,8c1.1,0 2,-0.9 2,-2s-0.9,-2 -2,-2 -2,0.9 -2,2 0.9,2 2,2zM18,14c1.1,0 2,-0.9 2,-2s-0.9,-2 -2,-2 -2,0.9 -2,2 0.9,2 2,2zM18,20c1.1,0 2,-0.9 2,-2s-0.9,-2 -2,-2 -2,0.9 -2,2 0.9,2 2,2z"></path>
         </svg>
       </button>
-      <a class="signin-btn" href="https://accounts.google.com/" target="_self">登入</a>
+      <span class="signin-btn">登入</span>
     </header>
 
-    <main>
+    <main class="home-main">
       <div class="logo-wrap">
         <img
           class="logo-img"
@@ -493,14 +802,14 @@
             />
 
             <div class="right-tools">
-              <button id="clearBtn" class="clear-btn" type="button" aria-label="清除" title="清除">
+              <button id="clearBtn" class="clear-btn" type="button" aria-label="清除">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path>
                 </svg>
               </button>
               <span id="toolDivider" class="divider"></span>
 
-              <button class="tool-btn" type="button" aria-label="語音搜尋" title="語音搜尋">
+              <button class="tool-btn" type="button" aria-label="語音搜尋">
                 <svg width="24" height="24" viewBox="0 0 24 24">
                   <path fill="#4285F4" d="m12 15c1.66 0 3-1.31 3-2.97v-7.02c0-1.66-1.34-3.01-3-3.01s-3 1.34-3 3.01v7.02c0 1.66 1.34 2.97 3 2.97z"></path>
                   <path fill="#34A853" d="m11 18.08h2v3.92h-2z"></path>
@@ -509,7 +818,7 @@
                 </svg>
               </button>
 
-              <button class="tool-btn" type="button" aria-label="以圖搜尋" title="以圖搜尋">
+              <button class="tool-btn" type="button" aria-label="以圖搜尋">
                 <svg width="24" height="24" viewBox="0 0 192 192">
                   <rect fill="none" height="192" width="192"></rect>
                   <circle fill="#4285F4" cx="96" cy="104.15" r="28"></circle>
@@ -539,22 +848,102 @@
       </form>
     </main>
 
-    <footer>
+    <footer class="home-footer">
       <div class="footer-country">台灣</div>
       <div class="footer-links">
         <div class="footer-group">
-          <a href="https://about.google/?utm_source=google-TW" target="_self">關於 Google</a>
-          <a href="https://ads.google.com/" target="_self">廣告</a>
-          <a href="https://www.google.com/services/" target="_self">商業</a>
-          <a href="https://www.google.com/search/howsearchworks/" target="_self">搜尋服務的運作方式</a>
+          <a href="javascript:void(0)">關於 Google</a>
+          <a href="javascript:void(0)">廣告</a>
+          <a href="javascript:void(0)">商業</a>
+          <a href="javascript:void(0)">搜尋服務的運作方式</a>
         </div>
         <div class="footer-group">
-          <a href="https://policies.google.com/privacy" target="_self">隱私權</a>
-          <a href="https://policies.google.com/terms" target="_self">條款</a>
-          <a href="https://www.google.com/preferences" target="_self">設定</a>
+          <a href="javascript:void(0)">隱私權</a>
+          <a href="javascript:void(0)">條款</a>
+          <a href="javascript:void(0)">設定</a>
         </div>
       </div>
     </footer>
+  </div>
+
+  <!-- ==================== 2. 圖片搜尋結果視圖（同網頁切換，不轉跳） ==================== -->
+  <div id="resultsView" class="results-page hidden">
+    <header class="results-header">
+      <div class="results-top-bar">
+        <button id="resultsLogoBtn" class="results-logo-btn" type="button" aria-label="Google">
+          <img
+            class="results-logo-img"
+            src="https://www.google.com/images/branding/googlelogo/2x/googlelogo_color_92x30dp.png"
+            alt="Google"
+            onerror="this.outerHTML='<span style=&quot;font-size:22px;font-weight:700;&quot;><span style=&quot;color:#4285F4&quot;>G</span><span style=&quot;color:#EA4335&quot;>o</span><span style=&quot;color:#FBBC05&quot;>o</span><span style=&quot;color:#4285F4&quot;>g</span><span style=&quot;color:#34A853&quot;>l</span><span style=&quot;color:#EA4335&quot;>e</span></span>';"
+          />
+        </button>
+
+        <form id="resultsSearchForm" class="results-search-form" autocomplete="off">
+          <div class="results-search-pill">
+            <input
+              id="resultsSearchInput"
+              class="results-search-input"
+              type="text"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck="false"
+            />
+            <div class="results-pill-tools">
+              <button id="resultsClearBtn" class="clear-btn visible" type="button" aria-label="清除">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path>
+                </svg>
+              </button>
+              <button class="tool-btn" type="submit" aria-label="搜尋" style="color:#4285F4;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <div class="results-right-account">
+          <button class="apps-btn" type="button" aria-label="Google 應用程式">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M6,8c1.1,0 2,-0.9 2,-2s-0.9,-2 -2,-2 -2,0.9 -2,2 0.9,2 2,2zM12,20c1.1,0 2,-0.9 2,-2s-0.9,-2 -2,-2 -2,0.9 -2,2 0.9,2 2,2zM6,20c1.1,0 2,-0.9 2,-2s-0.9,-2 -2,-2 -2,0.9 -2,2 0.9,2 2,2zM6,14c1.1,0 2,-0.9 2,-2s-0.9,-2 -2,-2 -2,0.9 -2,2 0.9,2 2,2zM12,14c1.1,0 2,-0.9 2,-2s-0.9,-2 -2,-2 -2,0.9 -2,2 0.9,2 2,2zM16,6c0,1.1 0.9,2 2,2s2,-0.9 2,-2 -0.9,-2 -2,-2 -2,0.9 -2,2zM12,8c1.1,0 2,-0.9 2,-2s-0.9,-2 -2,-2 -2,0.9 -2,2 0.9,2 2,2zM18,14c1.1,0 2,-0.9 2,-2s-0.9,-2 -2,-2 -2,0.9 -2,2 0.9,2 2,2zM18,20c1.1,0 2,-0.9 2,-2s-0.9,-2 -2,-2 -2,0.9 -2,2 0.9,2 2,2z"></path>
+            </svg>
+          </button>
+          <span class="signin-btn">登入</span>
+        </div>
+      </div>
+
+      <div class="results-tabs">
+        <div class="tab-item">全部</div>
+        <div class="tab-item active">圖片</div>
+        <div class="tab-item">影片</div>
+        <div class="tab-item">新聞</div>
+        <div class="tab-item">購物</div>
+        <div class="tab-item">更多</div>
+      </div>
+    </header>
+
+    <div id="filterChips" class="filter-chips"></div>
+    <div id="imagesGrid" class="images-grid"></div>
+  </div>
+
+  <!-- 點擊圖片放大燈箱 -->
+  <div id="lightbox" class="lightbox hidden">
+    <div class="lightbox-card">
+      <div class="lightbox-top">
+        <span id="lightboxSource"></span>
+        <button id="lightboxClose" class="lightbox-close" type="button">&times;</button>
+      </div>
+      <div class="lightbox-img-box">
+        <img id="lightboxImg" src="" alt="" />
+      </div>
+      <div class="lightbox-bottom">
+        <div id="lightboxTitle" class="lightbox-title"></div>
+        <button id="lightboxVisit" class="lightbox-visit" type="button">造訪</button>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -564,47 +953,35 @@
       // ========================================================
       const API_CONFIG = {
         enabled: true,
-        url: '/api/magic',       // 直接打自己 Vercel 的 api/magic.js
-        method: 'POST',          // 改用 POST
-        fieldName: 'prediction', // 與 App 內的 Field Name 一致
+        url: '/api/magic',        // 若用 Firebase 請改成你的 .json 網址
+        method: 'POST',           // Vercel API 用 'POST'；Firebase 請用 'PUT'
+        fieldName: 'prediction',  // 必須跟截圖 App 裡的 Field Name 完全一致
         sendOnlyMagicCard: true,
         timeoutMs: 800
       };
 
-      // ===== 防穿幫安全機制：若透過「上一頁」或快取回到此頁，立刻替換成真 Google =====
-      window.addEventListener('pageshow', (event) => {
-        const navEntries = performance.getEntriesByType ? performance.getEntriesByType('navigation') : [];
-        const isBackForward = event.persisted || (navEntries.length > 0 && navEntries[0].type === 'back_forward');
-        if (isBackForward) {
-          document.documentElement.style.display = 'none';
-          window.location.replace('https://www.google.com/');
-        }
-      });
-
-      // ===== 英文撲克牌密碼對照設定 =====
-      // 若希望縮寫 (例如 A / J / Q / K) 可自行修改對應文字
       const RANK_MAP = {
-        'a': 'ace',
-        '1': 'ace',
-        '2': '2',
-        '3': '3',
-        '4': '4',
-        '5': '5',
-        '6': '6',
-        '7': '7',
-        '8': '8',
-        '9': '9',
-        '0': '10',
-        'j': 'jack',
-        'q': 'queen',
-        'k': 'king'
+        'a': { word: 'ace', short: 'A', code: 'A' },
+        '1': { word: 'ace', short: 'A', code: 'A' },
+        '2': { word: '2', short: '2', code: '2' },
+        '3': { word: '3', short: '3', code: '3' },
+        '4': { word: '4', short: '4', code: '4' },
+        '5': { word: '5', short: '5', code: '5' },
+        '6': { word: '6', short: '6', code: '6' },
+        '7': { word: '7', short: '7', code: '7' },
+        '8': { word: '8', short: '8', code: '8' },
+        '9': { word: '9', short: '9', code: '9' },
+        '0': { word: '10', short: '10', code: '0' },
+        'j': { word: 'jack', short: 'J', code: 'J' },
+        'q': { word: 'queen', short: 'Q', code: 'Q' },
+        'k': { word: 'king', short: 'K', code: 'K' }
       };
 
       const SUIT_MAP = {
-        'c': 'clubs',
-        's': 'spades',
-        'h': 'hearts',
-        'd': 'diamonds'
+        'c': { word: 'clubs', symbol: '♣', color: '#1a1a1a', code: 'C' },
+        's': { word: 'spades', symbol: '♠', color: '#1a1a1a', code: 'S' },
+        'h': { word: 'hearts', symbol: '♥', color: '#d93025', code: 'H' },
+        'd': { word: 'diamonds', symbol: '♦', color: '#d93025', code: 'D' }
       };
 
       const MASK_WORD = 'what';
@@ -616,6 +993,8 @@
         'what': ['what time is it', 'what is my ip', 'what day is it today', 'what is love']
       };
 
+      const homeView = document.getElementById('homeView');
+      const resultsView = document.getElementById('resultsView');
       const searchBox = document.getElementById('searchBox');
       const searchInput = document.getElementById('searchInput');
       const searchForm = document.getElementById('searchForm');
@@ -625,15 +1004,36 @@
       const luckyBtn = document.getElementById('luckyBtn');
       const luckyBtnDropdown = document.getElementById('luckyBtnDropdown');
 
+      const resultsLogoBtn = document.getElementById('resultsLogoBtn');
+      const resultsSearchForm = document.getElementById('resultsSearchForm');
+      const resultsSearchInput = document.getElementById('resultsSearchInput');
+      const resultsClearBtn = document.getElementById('resultsClearBtn');
+      const filterChips = document.getElementById('filterChips');
+      const imagesGrid = document.getElementById('imagesGrid');
+
+      const lightbox = document.getElementById('lightbox');
+      const lightboxSource = document.getElementById('lightboxSource');
+      const lightboxImg = document.getElementById('lightboxImg');
+      const lightboxTitle = document.getElementById('lightboxTitle');
+      const lightboxClose = document.getElementById('lightboxClose');
+      const lightboxVisit = document.getElementById('lightboxVisit');
+
       let realBuffer = '';
       let prevDisplay = '';
-      let armedMagicQuery = null;
+      let armedMagicCard = null;
       let isComposing = false;
-      let isSubmitting = false;
+      let isLockedInResults = false;
+
+      // ===== 鎖住瀏覽器「上一頁 / 手勢滑動返回」，避免回到首頁穿幫 =====
+      window.addEventListener('popstate', () => {
+        if (isLockedInResults) {
+          history.pushState({ locked: true }, '', window.location.href);
+        }
+      });
 
       function evaluateBuffer(buf) {
         let display = '';
-        let magicQuery = null;
+        let magicCard = null;
         let i = 0;
 
         while (i < buf.length) {
@@ -648,16 +1048,16 @@
               continue;
             }
 
-            const rank = RANK_MAP[c1.toLowerCase()];
-            if (rank) {
+            const rankObj = RANK_MAP[c1.toLowerCase()];
+            if (rankObj) {
               if (c2 === undefined) {
                 display += MASK_WORD.slice(0, 2);
                 i += 2;
                 continue;
               }
 
-              const suit = SUIT_MAP[c2.toLowerCase()];
-              if (suit) {
+              const suitObj = SUIT_MAP[c2.toLowerCase()];
+              if (suitObj) {
                 if (c3 === undefined) {
                   display += MASK_WORD.slice(0, 3);
                   i += 3;
@@ -665,8 +1065,13 @@
                 }
                 if (c3 === '/') {
                   display += MASK_WORD;
-                  // 英文撲克牌格式，例如: "3 of clubs"
-                  magicQuery = `${rank} of ${suit}`;
+                  magicCard = {
+                    query: `${rankObj.word} of ${suitObj.word}`,
+                    rankShort: rankObj.short,
+                    suitSymbol: suitObj.symbol,
+                    suitColor: suitObj.color,
+                    code: `${rankObj.code}${suitObj.code}`
+                  };
                   i += 4;
                   continue;
                 }
@@ -678,13 +1083,13 @@
           i += 1;
         }
 
-        return { display, magicQuery };
+        return { display, magicCard };
       }
 
       function syncState(newBuffer, cursorPos) {
         realBuffer = newBuffer;
-        const { display, magicQuery } = evaluateBuffer(realBuffer);
-        armedMagicQuery = magicQuery;
+        const { display, magicCard } = evaluateBuffer(realBuffer);
+        armedMagicCard = magicCard;
         prevDisplay = display;
 
         if (searchInput.value !== display) {
@@ -741,7 +1146,7 @@
 
           li.addEventListener('mousedown', (e) => {
             e.preventDefault();
-            if (armedMagicQuery) {
+            if (armedMagicCard) {
               executeSearch();
             } else {
               syncState(text, text.length);
@@ -764,7 +1169,7 @@
       }
 
       searchInput.addEventListener('beforeinput', (e) => {
-        if (isComposing || isSubmitting) return;
+        if (isComposing) return;
         if (e.inputType === 'insertText' && typeof e.data === 'string') {
           const start = searchInput.selectionStart ?? prevDisplay.length;
           const end = searchInput.selectionEnd ?? prevDisplay.length;
@@ -775,7 +1180,7 @@
       });
 
       searchInput.addEventListener('input', () => {
-        if (isComposing || isSubmitting) return;
+        if (isComposing) return;
         const newDisplay = searchInput.value;
 
         let prefix = 0;
@@ -829,60 +1234,231 @@
         searchInput.focus();
       });
 
-      async function sendToApi(value) {
+      // ===== 產生內建高品質 SVG 撲克牌圖（多款式＋100% 離線不破圖）=====
+      function makeCardSvgDataUrl(card, theme) {
+        const bg = theme === 'dark' ? '#1c1d22' : theme === 'vintage' ? '#fbf4e4' : '#ffffff';
+        const border = theme === 'dark' ? '#d4af37' : '#d2d6dc';
+        const ink = theme === 'dark' && card.suitColor === '#1a1a1a' ? '#f5f5f7' : card.suitColor;
+        const innerStroke = theme === 'vintage' ? '#c9b99a' : 'none';
+        const centerSize = theme === 'minimal' ? 76 : 68;
+
+        const svg = `
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 308" width="220" height="308">
+            <rect x="4" y="4" width="212" height="300" rx="14" fill="${bg}" stroke="${border}" stroke-width="2.5"/>
+            <rect x="14" y="14" width="192" height="280" rx="8" fill="none" stroke="${innerStroke}" stroke-width="1"/>
+            <text x="20" y="42" font-family="Arial, sans-serif" font-weight="700" font-size="28" fill="${ink}">${card.rankShort}</text>
+            <text x="22" y="68" font-family="Arial, sans-serif" font-size="24" fill="${ink}">${card.suitSymbol}</text>
+            <text x="110" y="176" text-anchor="middle" font-family="Arial, sans-serif" font-size="${centerSize}" fill="${ink}">${card.suitSymbol}</text>
+            <g transform="rotate(180 110 154)">
+              <text x="20" y="42" font-family="Arial, sans-serif" font-weight="700" font-size="28" fill="${ink}">${card.rankShort}</text>
+              <text x="22" y="68" font-family="Arial, sans-serif" font-size="24" fill="${ink}">${card.suitSymbol}</text>
+            </g>
+          </svg>
+        `.trim();
+        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      }
+
+      // ===== 渲染圖片網格項目 =====
+      function appendImageCard(item, fallbackUrl) {
+        const div = document.createElement('div');
+        div.className = 'img-card';
+
+        const thumbWrap = document.createElement('div');
+        thumbWrap.className = 'img-thumb-wrap';
+
+        const img = document.createElement('img');
+        img.src = item.src;
+        img.alt = item.title;
+        img.loading = 'lazy';
+        img.onerror = function () {
+          if (fallbackUrl && this.src !== fallbackUrl) {
+            this.src = fallbackUrl;
+          } else {
+            div.remove();
+          }
+        };
+
+        thumbWrap.appendChild(img);
+
+        const sourceRow = document.createElement('div');
+        sourceRow.className = 'img-meta-source';
+        const dot = document.createElement('span');
+        dot.className = 'source-dot';
+        dot.textContent = (item.source[0] || 'G').toUpperCase();
+        const sourceText = document.createElement('span');
+        sourceText.textContent = item.source;
+        sourceRow.appendChild(dot);
+        sourceRow.appendChild(sourceText);
+
+        const titleEl = document.createElement('div');
+        titleEl.className = 'img-meta-title';
+        titleEl.textContent = item.title;
+
+        div.appendChild(thumbWrap);
+        div.appendChild(sourceRow);
+        div.appendChild(titleEl);
+
+        div.addEventListener('click', () => {
+          lightboxSource.textContent = item.source;
+          lightboxImg.src = img.src;
+          lightboxTitle.textContent = item.title;
+          lightbox.classList.remove('hidden');
+        });
+
+        imagesGrid.appendChild(div);
+      }
+
+      // ===== 從 Wikimedia Commons 動態補充真實圖片（支援 CORS，同頁無跳轉）=====
+      async function loadWikimediaImages(query, fallbackUrl) {
+        try {
+          const apiUrl =
+            'https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6' +
+            `&gsrsearch=${encodeURIComponent(query)}` +
+            '&gsrlimit=12&prop=imageinfo&iiprop=url|mime&iiurlwidth=420&format=json&origin=*';
+
+          const res = await fetch(apiUrl);
+          const data = await res.json();
+          const pages = data && data.query && data.query.pages ? Object.values(data.query.pages) : [];
+
+          pages.forEach((p) => {
+            const info = p.imageinfo && p.imageinfo[0];
+            if (!info) return;
+            const imgUrl = info.thumburl || info.url;
+            if (!imgUrl) return;
+            if (info.mime && !info.mime.startsWith('image/')) return;
+
+            const cleanTitle = (p.title || query)
+              .replace(/^File:/i, '')
+              .replace(/\.[^.]+$/, '')
+              .replace(/_/g, ' ');
+
+            appendImageCard(
+              {
+                src: imgUrl,
+                title: cleanTitle,
+                source: 'Wikimedia Commons'
+              },
+              fallbackUrl
+            );
+          });
+        } catch (e) {}
+      }
+
+      // ===== 在同一個網頁開啟 Google 圖片結果視圖 =====
+      function showInPageResults(query, magicCard) {
+        resultsSearchInput.value = query;
+        imagesGrid.innerHTML = '';
+
+        const chips = magicCard
+          ? ['Playing card', 'Bicycle', 'PNG', 'Vector', 'Poker', 'Deck', 'Clipart']
+          : ['Wallpaper', 'HD', 'PNG', 'Photos', 'Illustration'];
+
+        filterChips.innerHTML = '';
+        chips.forEach((label) => {
+          const chip = document.createElement('button');
+          chip.className = 'chip';
+          chip.type = 'button';
+          chip.textContent = label;
+          filterChips.appendChild(chip);
+        });
+
+        if (magicCard) {
+          const fallbackSvg = makeCardSvgDataUrl(magicCard, 'classic');
+          const vintageSvg = makeCardSvgDataUrl(magicCard, 'vintage');
+          const darkSvg = makeCardSvgDataUrl(magicCard, 'dark');
+          const minimalSvg = makeCardSvgDataUrl(magicCard, 'minimal');
+
+          // 先立即放入真實撲克牌圖庫 + 多款高畫質撲克牌，確保 0 秒出圖
+          const presetItems = [
+            {
+              src: `https://deckofcardsapi.com/static/img/${magicCard.code}.png`,
+              title: `${magicCard.query} - Standard Playing Card`,
+              source: 'deckofcardsapi.com'
+            },
+            {
+              src: `https://deckofcardsapi.com/static/img/${magicCard.code}.svg`,
+              title: `${magicCard.query} playing card vector`,
+              source: 'Wikipedia'
+            },
+            {
+              src: vintageSvg,
+              title: `${magicCard.query} Vintage Deck Illustration`,
+              source: 'Pinterest'
+            },
+            {
+              src: darkSvg,
+              title: `${magicCard.query} Black & Gold Edition`,
+              source: 'Amazon'
+            },
+            {
+              src: minimalSvg,
+              title: `${magicCard.query} Minimalist Card PNG`,
+              source: 'Shutterstock'
+            },
+            {
+              src: fallbackSvg,
+              title: `${magicCard.query} Bicycle Poker Card`,
+              source: 'Bicycle Cards'
+            }
+          ];
+
+          presetItems.forEach((item) => appendImageCard(item, fallbackSvg));
+          // 再非同步補上 Wikimedia 真實撲克牌圖庫
+          loadWikimediaImages(`${magicCard.query} playing card`, fallbackSvg);
+        } else {
+          loadWikimediaImages(query, null);
+        }
+
+        // 切換視圖（同頁切換，絕不轉跳）
+        homeView.classList.add('hidden');
+        resultsView.classList.remove('hidden');
+        window.scrollTo(0, 0);
+
+        // 寫入鎖定紀錄：防止手機往右滑或按返回鍵退回首頁
+        if (!isLockedInResults) {
+          isLockedInResults = true;
+          history.pushState({ locked: true }, '', '#search?q=' + encodeURIComponent(query));
+        }
+      }
+
+      function sendToApi(value) {
         if (!API_CONFIG.enabled || !API_CONFIG.url || API_CONFIG.url.includes('YOUR_API_URL_HERE')) {
           return;
         }
-
-        const payload = {
-          [API_CONFIG.fieldName]: value,
-          updatedAt: Date.now()
-        };
-
-        const requestPromise = fetch(API_CONFIG.url, {
+        const payload = { [API_CONFIG.fieldName]: String(value) };
+        fetch(API_CONFIG.url, {
           method: API_CONFIG.method,
-          headers: {
-            'Content-Type': 'application/json'
-          },
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),
           keepalive: true
         }).catch(() => {});
-
-        const timeoutPromise = new Promise((resolve) => setTimeout(resolve, API_CONFIG.timeoutMs));
-        await Promise.race([requestPromise, timeoutPromise]);
       }
 
-      async function executeSearch() {
-        if (isSubmitting) return;
+      function executeSearch() {
+        let displayQuery = null;
+        let cardObj = null;
 
-        let targetUrl = null;
-        let apiValue = null;
-
-        if (armedMagicQuery) {
-          targetUrl = `https://www.google.com/search?udm=2&q=${encodeURIComponent(armedMagicQuery)}`;
-          apiValue = armedMagicQuery;
+        if (armedMagicCard) {
+          displayQuery = armedMagicCard.query;
+          cardObj = armedMagicCard;
+          sendToApi(displayQuery);
         } else {
           const normalQuery = realBuffer.trim();
           if (normalQuery) {
-            targetUrl = `https://www.google.com/search?q=${encodeURIComponent(normalQuery)}`;
+            displayQuery = normalQuery;
             if (!API_CONFIG.sendOnlyMagicCard) {
-              apiValue = normalQuery;
+              sendToApi(normalQuery);
             }
           }
         }
 
-        if (!targetUrl) return;
-        isSubmitting = true;
-
-        if (apiValue) {
-          await sendToApi(apiValue);
-        }
+        if (!displayQuery) return;
 
         searchInput.blur();
         searchBox.classList.remove('has-suggestions');
         syncState('', 0);
 
-        window.location.replace(targetUrl);
+        showInPageResults(displayQuery, cardObj);
       }
 
       searchForm.addEventListener('submit', (e) => {
@@ -893,11 +1469,40 @@
       luckyBtn.addEventListener('click', executeSearch);
       luckyBtnDropdown.addEventListener('click', executeSearch);
 
-      window.addEventListener('pagehide', () => {
-        searchInput.value = '';
-        realBuffer = '';
-        armedMagicQuery = null;
+      // 結果頁的搜尋與清除互動
+      resultsSearchForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const q = resultsSearchInput.value.trim();
+        if (!q) return;
+        const { magicCard } = evaluateBuffer(q);
+        if (magicCard) {
+          sendToApi(magicCard.query);
+          showInPageResults(magicCard.query, magicCard);
+        } else {
+          showInPageResults(q, null);
+        }
       });
+
+      resultsClearBtn.addEventListener('click', () => {
+        resultsSearchInput.value = '';
+        resultsSearchInput.focus();
+      });
+
+      // 點結果頁左上角 Google Logo 可回到「完全空白乾淨的首頁」方便魔術師重演
+      resultsLogoBtn.addEventListener('click', () => {
+        isLockedInResults = false;
+        syncState('', 0);
+        resultsView.classList.add('hidden');
+        homeView.classList.remove('hidden');
+        window.scrollTo(0, 0);
+      });
+
+      // 燈箱關閉
+      lightboxClose.addEventListener('click', () => lightbox.classList.add('hidden'));
+      lightbox.addEventListener('click', (e) => {
+        if (e.target === lightbox) lightbox.classList.add('hidden');
+      });
+      lightboxVisit.addEventListener('click', () => lightbox.classList.add('hidden'));
     })();
   </script>
 </body>
