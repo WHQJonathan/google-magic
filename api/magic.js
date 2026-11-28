@@ -1,4 +1,4 @@
-// api/magic.js 與 api/line.js 皆可使用同一份程式碼
+// api/magic.js
 const RANK_MAP = {
   a: 'ace', '1': 'ace',
   '2': '2', '3': '3', '4': '4', '5': '5',
@@ -14,7 +14,6 @@ const SUIT_MAP = {
   d: 'diamonds'
 };
 
-// 支援 3C、QD、10S、0S、AH、/3c/ 等寫法轉換成英文全名；其他文字則原文保留
 function parseCardOrText(raw) {
   const text = String(raw || '').trim();
   const match = text.match(/^\/?(10|[a0-9jqk])\s*([cshd])\/?$/i);
@@ -55,7 +54,6 @@ async function savePrediction(redis, data) {
 async function replyLine(replyToken, text) {
   const token = process.env.LINE_CHANNEL_ACCESS_TOKEN;
   if (!token || !replyToken) return;
-
   await fetch('https://api.line.me/v2/bot/message/reply', {
     method: 'POST',
     headers: {
@@ -88,13 +86,13 @@ module.exports = async function handler(req, res) {
     if (req.method === 'POST' || req.method === 'PUT') {
       const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
 
-      // ★ 偵測到是 LINE Webhook 傳來的訊息
+      // 1) LINE Webhook
       if (body && Array.isArray(body.events)) {
         for (const ev of body.events) {
           if (ev.type === 'message' && ev.message && ev.message.type === 'text') {
             const converted = parseCardOrText(ev.message.text);
             if (converted) {
-              await savePrediction(redis, { prediction: converted });
+              await savePrediction(redis, { prediction: converted, value: converted });
               await replyLine(ev.replyToken, `✅ 已傳送給 App：${converted}`);
             }
           }
@@ -102,22 +100,33 @@ module.exports = async function handler(req, res) {
         return res.status(200).json({ ok: true });
       }
 
-      // ★ 由假 Google 網頁傳來的資料
+      // 2) MailFX (傳來 {"value": "3C"}) 或 假 Google 網頁 (傳來 {"prediction": "3 of clubs"})
       const cleanWrite = {};
       for (const [k, v] of Object.entries(body)) {
         if (k !== 'updatedAt' && v !== null && v !== undefined) {
-          cleanWrite[k] = String(v);
+          cleanWrite[k] = parseCardOrText(v);
         }
       }
-      if (Object.keys(cleanWrite).length === 0) {
-        cleanWrite.prediction = '';
-      }
+
+      // 同時保留 prediction 與 value 兩個欄位，確保 App 不管填哪個名字都收得到！
+      const mainVal = cleanWrite.prediction ?? cleanWrite.value ?? cleanWrite.text ?? '';
+      cleanWrite.prediction = mainVal;
+      cleanWrite.value = mainVal;
 
       await savePrediction(redis, cleanWrite);
       return res.status(200).json(cleanWrite);
     }
 
-    // ★ GET：給你的魔術 App 讀取最新結果
+    // 3) GET ?text= 寫入備援
+    const incoming = req.query.text || req.query.q || req.query.prediction || req.query.value;
+    if (incoming !== undefined && String(incoming).trim() !== '') {
+      const converted = parseCardOrText(incoming);
+      const data = { prediction: converted, value: converted };
+      await savePrediction(redis, data);
+      return res.status(200).json(data);
+    }
+
+    // 4) 一般 GET：給魔術 App 讀取
     const r = await fetch(redis.url, {
       method: 'POST',
       headers: {
@@ -129,7 +138,6 @@ module.exports = async function handler(req, res) {
     const json = await r.json();
     const parsed = json.result ? JSON.parse(json.result) : { prediction: '' };
 
-    // 如果資料庫裡還留著舊的 destination/events 錯誤資料，直接忽略
     if (parsed.destination || parsed.events) {
       return res.status(200).json({ prediction: '' });
     }
