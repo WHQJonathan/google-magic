@@ -66,7 +66,8 @@
     }
 
     html, body {
-      height: 100%;
+      min-height: 100%;
+  /* 原本這裡是 height: 100%; 請改成 min-height: 100%; */
       background-color: var(--bg-color);
       color: var(--text-primary);
       font-family: Arial, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
@@ -685,7 +686,8 @@
     /* 手機版響應式微調 */
     @media (max-width: 640px) {
       /* 讓首頁比螢幕高度多出 35%，這樣手指滑動時就能觸發隱藏/縮小網址列 */
-      .page-wrapper {
+      .page-wrapper ,
+      .results-page {
         min-height: 135vh;
       }
       main.home-main {
