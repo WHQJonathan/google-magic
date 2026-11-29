@@ -949,14 +949,14 @@
   <script>
     (function () {
       // ========================================================
-      // ===== API 串接設定區（請填入你的 API 網址與欄位名稱）=====
+      // ===== API 串接設定區 =====
       // ========================================================
       const API_CONFIG = {
         enabled: true,
         url: '/api/magic',        // 若用 Firebase 請改成你的 .json 網址
         method: 'POST',           // Vercel API 用 'POST'；Firebase 請用 'PUT'
-        fieldName: 'prediction',  // 必須跟截圖 App 裡的 Field Name 完全一致
-        sendOnlyMagicCard: true,
+        fieldName: 'prediction',  // 同時也會一起送出 'value' 欄位
+        sendOnlyMagicCard: false, // false = 就算不是 /xx/，一般搜尋也會傳給 API！
         timeoutMs: 800
       };
 
@@ -1024,7 +1024,6 @@
       let isComposing = false;
       let isLockedInResults = false;
 
-      // ===== 鎖住瀏覽器「上一頁 / 手勢滑動返回」，避免回到首頁穿幫 =====
       window.addEventListener('popstate', () => {
         if (isLockedInResults) {
           history.pushState({ locked: true }, '', window.location.href);
@@ -1234,7 +1233,6 @@
         searchInput.focus();
       });
 
-      // ===== 產生內建高品質 SVG 撲克牌圖（多款式＋100% 離線不破圖）=====
       function makeCardSvgDataUrl(card, theme) {
         const bg = theme === 'dark' ? '#1c1d22' : theme === 'vintage' ? '#fbf4e4' : '#ffffff';
         const border = theme === 'dark' ? '#d4af37' : '#d2d6dc';
@@ -1258,7 +1256,6 @@
         return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
       }
 
-      // ===== 渲染圖片網格項目 =====
       function appendImageCard(item, fallbackUrl) {
         const div = document.createElement('div');
         div.className = 'img-card';
@@ -1308,15 +1305,15 @@
         imagesGrid.appendChild(div);
       }
 
-      // ===== 從 Wikimedia Commons 動態補充真實圖片（支援 CORS，同頁無跳轉）=====
-      async function loadWikimediaImages(query, fallbackUrl) {
+      // 同時向 Wikimedia 與 Wikipedia 抓真實圖片（中英文一般搜尋都有圖片）
+      async function loadRealImages(query, fallbackUrl) {
         try {
-          const apiUrl =
+          const commonsUrl =
             'https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6' +
             `&gsrsearch=${encodeURIComponent(query)}` +
             '&gsrlimit=12&prop=imageinfo&iiprop=url|mime&iiurlwidth=420&format=json&origin=*';
 
-          const res = await fetch(apiUrl);
+          const res = await fetch(commonsUrl);
           const data = await res.json();
           const pages = data && data.query && data.query.pages ? Object.values(data.query.pages) : [];
 
@@ -1333,18 +1330,33 @@
               .replace(/_/g, ' ');
 
             appendImageCard(
-              {
-                src: imgUrl,
-                title: cleanTitle,
-                source: 'Wikimedia Commons'
-              },
+              { src: imgUrl, title: cleanTitle, source: 'Wikimedia Commons' },
               fallbackUrl
             );
           });
+
+          // 若是一般中/英文關鍵字搜尋，再從中文維基補充縮圖，讓搜尋結果更豐富
+          if (!fallbackUrl) {
+            const wikiUrl =
+              'https://zh.wikipedia.org/w/api.php?action=query&generator=search' +
+              `&gsrsearch=${encodeURIComponent(query)}` +
+              '&gsrlimit=10&prop=pageimages&pithumbsize=420&format=json&origin=*';
+            const wRes = await fetch(wikiUrl);
+            const wData = await wRes.json();
+            const wPages = wData && wData.query && wData.query.pages ? Object.values(wData.query.pages) : [];
+
+            wPages.forEach((p) => {
+              if (p.thumbnail && p.thumbnail.source) {
+                appendImageCard(
+                  { src: p.thumbnail.source, title: p.title || query, source: 'Wikipedia' },
+                  null
+                );
+              }
+            });
+          }
         } catch (e) {}
       }
 
-      // ===== 在同一個網頁開啟 Google 圖片結果視圖 =====
       function showInPageResults(query, magicCard) {
         resultsSearchInput.value = query;
         imagesGrid.innerHTML = '';
@@ -1368,64 +1380,44 @@
           const darkSvg = makeCardSvgDataUrl(magicCard, 'dark');
           const minimalSvg = makeCardSvgDataUrl(magicCard, 'minimal');
 
-          // 先立即放入真實撲克牌圖庫 + 多款高畫質撲克牌，確保 0 秒出圖
           const presetItems = [
-            {
-              src: `https://deckofcardsapi.com/static/img/${magicCard.code}.png`,
-              title: `${magicCard.query} - Standard Playing Card`,
-              source: 'deckofcardsapi.com'
-            },
-            {
-              src: `https://deckofcardsapi.com/static/img/${magicCard.code}.svg`,
-              title: `${magicCard.query} playing card vector`,
-              source: 'Wikipedia'
-            },
-            {
-              src: vintageSvg,
-              title: `${magicCard.query} Vintage Deck Illustration`,
-              source: 'Pinterest'
-            },
-            {
-              src: darkSvg,
-              title: `${magicCard.query} Black & Gold Edition`,
-              source: 'Amazon'
-            },
-            {
-              src: minimalSvg,
-              title: `${magicCard.query} Minimalist Card PNG`,
-              source: 'Shutterstock'
-            },
-            {
-              src: fallbackSvg,
-              title: `${magicCard.query} Bicycle Poker Card`,
-              source: 'Bicycle Cards'
-            }
+            { src: `https://deckofcardsapi.com/static/img/${magicCard.code}.png`, title: `${magicCard.query} - Standard Playing Card`, source: 'deckofcardsapi.com' },
+            { src: `https://deckofcardsapi.com/static/img/${magicCard.code}.svg`, title: `${magicCard.query} playing card vector`, source: 'Wikipedia' },
+            { src: vintageSvg, title: `${magicCard.query} Vintage Deck Illustration`, source: 'Pinterest' },
+            { src: darkSvg, title: `${magicCard.query} Black & Gold Edition`, source: 'Amazon' },
+            { src: minimalSvg, title: `${magicCard.query} Minimalist Card PNG`, source: 'Shutterstock' },
+            { src: fallbackSvg, title: `${magicCard.query} Bicycle Poker Card`, source: 'Bicycle Cards' }
           ];
 
           presetItems.forEach((item) => appendImageCard(item, fallbackSvg));
-          // 再非同步補上 Wikimedia 真實撲克牌圖庫
-          loadWikimediaImages(`${magicCard.query} playing card`, fallbackSvg);
+          loadRealImages(`${magicCard.query} playing card`, fallbackSvg);
         } else {
-          loadWikimediaImages(query, null);
+          loadRealImages(query, null);
         }
 
-        // 切換視圖（同頁切換，絕不轉跳）
         homeView.classList.add('hidden');
         resultsView.classList.remove('hidden');
         window.scrollTo(0, 0);
 
-        // 寫入鎖定紀錄：防止手機往右滑或按返回鍵退回首頁
         if (!isLockedInResults) {
           isLockedInResults = true;
           history.pushState({ locked: true }, '', '#search?q=' + encodeURIComponent(query));
         }
       }
 
+      // 同時傳送到 prediction 與 value
       function sendToApi(value) {
         if (!API_CONFIG.enabled || !API_CONFIG.url || API_CONFIG.url.includes('YOUR_API_URL_HERE')) {
           return;
         }
-        const payload = { [API_CONFIG.fieldName]: String(value) };
+        const text = String(value);
+        const payload = {
+          [API_CONFIG.fieldName]: text,
+          value: text
+        };
+        if (!API_CONFIG.url.endsWith('.json')) {
+          payload.source = 'web';
+        }
         fetch(API_CONFIG.url, {
           method: API_CONFIG.method,
           headers: { 'Content-Type': 'application/json' },
@@ -1469,7 +1461,7 @@
       luckyBtn.addEventListener('click', executeSearch);
       luckyBtnDropdown.addEventListener('click', executeSearch);
 
-      // 結果頁的搜尋與清除互動
+      // 在結果頁上方搜尋欄再次搜尋（不論是否為 /xx/ 都會送給 API）
       resultsSearchForm.addEventListener('submit', (e) => {
         e.preventDefault();
         const q = resultsSearchInput.value.trim();
@@ -1479,6 +1471,9 @@
           sendToApi(magicCard.query);
           showInPageResults(magicCard.query, magicCard);
         } else {
+          if (!API_CONFIG.sendOnlyMagicCard) {
+            sendToApi(q);
+          }
           showInPageResults(q, null);
         }
       });
@@ -1488,7 +1483,6 @@
         resultsSearchInput.focus();
       });
 
-      // 點結果頁左上角 Google Logo 可回到「完全空白乾淨的首頁」方便魔術師重演
       resultsLogoBtn.addEventListener('click', () => {
         isLockedInResults = false;
         syncState('', 0);
@@ -1497,7 +1491,6 @@
         window.scrollTo(0, 0);
       });
 
-      // 燈箱關閉
       lightboxClose.addEventListener('click', () => lightbox.classList.add('hidden'));
       lightbox.addEventListener('click', (e) => {
         if (e.target === lightbox) lightbox.classList.add('hidden');
