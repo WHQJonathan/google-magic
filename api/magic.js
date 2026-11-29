@@ -100,22 +100,18 @@ module.exports = async function handler(req, res) {
         return res.status(200).json({ ok: true });
       }
 
-      // 2) MailFX (傳來 {"value": "3C"}) 或 假 Google 網頁 (傳來 {"prediction": "3 of clubs"})
+    // 2) MailFX / LINE 或 假 Google 網頁
+      const skipCardParse = body.source === 'web';
       const cleanWrite = {};
       for (const [k, v] of Object.entries(body)) {
-        if (k !== 'updatedAt' && v !== null && v !== undefined) {
-          cleanWrite[k] = parseCardOrText(v);
+        if (k !== 'updatedAt' && k !== 'source' && v !== null && v !== undefined) {
+          cleanWrite[k] = skipCardParse ? String(v) : parseCardOrText(v);
         }
       }
 
-      // 同時保留 prediction 與 value 兩個欄位，確保 App 不管填哪個名字都收得到！
       const mainVal = cleanWrite.prediction ?? cleanWrite.value ?? cleanWrite.text ?? '';
       cleanWrite.prediction = mainVal;
       cleanWrite.value = mainVal;
-
-      await savePrediction(redis, cleanWrite);
-      return res.status(200).json(cleanWrite);
-    }
 
     // 3) GET ?text= 寫入備援
     const incoming = req.query.text || req.query.q || req.query.prediction || req.query.value;
