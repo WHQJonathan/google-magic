@@ -84,7 +84,10 @@ module.exports = async function handler(req, res) {
 
   try {
     if (req.method === 'POST' || req.method === 'PUT') {
-      const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
+      const body =
+        typeof req.body === 'string'
+          ? (req.body.trim() ? JSON.parse(req.body) : {})
+          : (req.body || {});
 
       // 1) LINE Webhook
       if (body && Array.isArray(body.events)) {
@@ -100,7 +103,7 @@ module.exports = async function handler(req, res) {
         return res.status(200).json({ ok: true });
       }
 
-      // 2) MailFX / LINE 或 假 Google 網頁
+      // 2) MailFX / 假 Google 網頁 / iOS 捷徑
       const skipCardParse = body.source === 'web';
       const cleanWrite = {};
       for (const [k, v] of Object.entries(body)) {
@@ -109,11 +112,6 @@ module.exports = async function handler(req, res) {
         }
       }
 
-      const mainVal = cleanWrite.prediction ?? cleanWrite.value ?? cleanWrite.text ?? '';
-      cleanWrite.prediction = mainVal;
-      cleanWrite.value = mainVal;
-
-      // 同時保留 prediction 與 value 兩個欄位，確保 App 不管填哪個名字都收得到！
       const mainVal = cleanWrite.prediction ?? cleanWrite.value ?? cleanWrite.text ?? '';
       cleanWrite.prediction = mainVal;
       cleanWrite.value = mainVal;
@@ -141,10 +139,10 @@ module.exports = async function handler(req, res) {
       body: JSON.stringify(['GET', 'magic_latest'])
     });
     const json = await r.json();
-    const parsed = json.result ? JSON.parse(json.result) : { prediction: '' };
+    const parsed = json.result ? JSON.parse(json.result) : { prediction: '', value: '' };
 
-    if (parsed.destination || parsed.events) {
-      return res.status(200).json({ prediction: '' });
+    if (!parsed || typeof parsed !== 'object' || parsed.destination || parsed.events) {
+      return res.status(200).json({ prediction: '', value: '' });
     }
 
     const cleanRead = {};
@@ -153,8 +151,11 @@ module.exports = async function handler(req, res) {
         cleanRead[k] = String(v);
       }
     }
-    if (Object.keys(cleanRead).length === 0) {
-      cleanRead.prediction = '';
+    if (!('prediction' in cleanRead)) {
+      cleanRead.prediction = cleanRead.value ?? '';
+    }
+    if (!('value' in cleanRead)) {
+      cleanRead.value = cleanRead.prediction ?? '';
     }
 
     return res.status(200).json(cleanRead);
